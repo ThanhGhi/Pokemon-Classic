@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pikachu Onet Classic</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&display=swap');
+
+        :root {
+            --yellow: #FFD700;
+            --yellow-dark: #C8A800;
+            --yellow-light: #FFF176;
+            --red: #CC0000;
+            --blue: #1565C0;
+            --brown: #5D4037;
+            --black: #1A1A1A;
+            --white: #FAFAFA;
+            --sky: #87CEEB;
+            --grass: #4CAF50;
+            --pixel: 2px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            image-rendering: pixelated;
+        }
+
+        body {
+            background: #1a0a2e;
+            font-family: 'Press Start 2P', monospace;
+            min-height: 100vh;
+            overflow-x: hidden;
+            cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='8' fill='%23FFD700' stroke='%23000' stroke-width='2'/%3E%3Ccircle cx='10' cy='10' r='3' fill='%23000'/%3E%3C/svg%3E") 10 10, pointer;
+        }
+
+        /* Starry background */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(1px 1px at 10% 20%, white 0%, transparent 100%),
+                radial-gradient(1px 1px at 25% 60%, white 0%, transparent 100%),
+                radial-gradient(1px 1px at 40% 10%, white 0%, transparent 100%),
+                radial-gradient(1px 1px at 55% 80%, white 0%, transparent 100%),
+                radial-gradient(1px 1px at 70% 30%, white 0%, transparent 100%),
+                radial-gradient(1px 1px at 85% 70%, white 0%, transparent 100%),
+                radial-gradient(1px 1px at 15% 90%, white 0%, transparent 100%),
+                radial-gradient(1px 1px at 90% 50%, white 0%, transparent 100%),
+                radial-gradient(2px 2px at 30% 40%, rgba(255, 215, 0, 0.6) 0%, transparent 100%),
+                radial-gradient(2px 2px at 60% 15%, rgba(255, 215, 0, 0.6) 0%, transparent 100%),
+                radial-gradient(2px 2px at 80% 85%, rgba(255, 215, 0, 0.6) 0%, transparent 100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        #app {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px 8px 24px;
+            min-height: 100vh;
+        }
+
+        /* === TITLE === */
+        #title-bar {
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        #title-bar h1 {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 22px;
+            color: var(--yellow);
+            text-shadow: 3px 3px 0 var(--red), 6px 6px 0 #000;
+            letter-spacing: 2px;
+            animation: title-bounce 2s ease-in-out infinite;
+        }
+
+        #title-bar .subtitle {
+            font-family: 'VT323', monospace;
+            font-size: 18px;
+            color: #aaa;
+            margin-top: 4px;
+            letter-spacing: 3px;
+        }
+
+        @keyframes title-bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-4px);
+            }
+        }
+
+        /* === HUD === */
+        #hud {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .hud-box {
+            background: #0d0d1a;
+            border: 3px solid var(--yellow);
+            box-shadow: 3px 3px 0 var(--yellow-dark), inset 0 0 0 1px #2a2a4a;
+            padding: 6px 12px;
+            font-family: 'VT323', monospace;
+            font-size: 20px;
+            color: var(--yellow);
+            text-align: center;
+            min-width: 90px;
+        }
+
+        .hud-box .label {
+            font-size: 10px;
+            font-family: 'Press Start 2P', monospace;
+            color: #888;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .hud-box .value {
+            font-size: 22px;
+            color: white;
+        }
+
+        /* === BUTTONS === */
+        #btn-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .poke-btn {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            padding: 8px 14px;
+            border: none;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.08s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .poke-btn:active {
+            transform: translate(3px, 3px);
+        }
+
+        .btn-hint {
+            background: #2196F3;
+            color: white;
+            box-shadow: 3px 3px 0 #0d47a1;
+        }
+
+        .btn-hint:active {
+            box-shadow: 0 0 0 #0d47a1;
+        }
+
+        .btn-shuffle {
+            background: #FF9800;
+            color: #1a1a1a;
+            box-shadow: 3px 3px 0 #e65100;
+        }
+
+        .btn-shuffle:active {
+            box-shadow: 0 0 0 #e65100;
+        }
+
+        .btn-new {
+            background: var(--red);
+            color: white;
+            box-shadow: 3px 3px 0 #7b0000;
+        }
+
+        .btn-new:active {
+            box-shadow: 0 0 0 #7b0000;
+        }
+
+        /* === MESSAGE BAR === */
+        #msg-bar {
+            font-family: 'VT323', monospace;
+            font-size: 18px;
+            color: #FFD700;
+            min-height: 22px;
+            margin-bottom: 8px;
+            text-align: center;
+            text-shadow: 1px 1px 0 #000;
+            letter-spacing: 1px;
+            animation: msg-blink 0.3s ease;
+        }
+
+        @keyframes msg-blink {
+            0% {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* === GAME BOARD === */
+        #board-container {
+            position: relative;
+            background: #0a0a1a;
+            border: 4px solid var(--yellow);
+            box-shadow: 6px 6px 0 var(--yellow-dark), 0 0 30px rgba(255, 215, 0, 0.15);
+            padding: 8px;
+        }
+
+        #board-container::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border: 2px solid #333;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        #board {
+            display: grid;
+            gap: 3px;
+            position: relative;
+        }
+
+        /* === CELLS === */
+        .cell {
+            width: 52px;
+            height: 52px;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .cell-inner {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #16213e;
+            border: 2px solid #2a3a5a;
+            box-shadow: inset 0 -2px 0 #0d1526, inset 2px 2px 0 rgba(255, 255, 255, 0.05);
+            position: relative;
+            overflow: hidden;
+            transition: background 0.1s, border-color 0.1s;
+            font-size: 28px;
+        }
+
+        /* pixel shine on top */
+        .cell-inner::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 8px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.15);
+            pointer-events: none;
+        }
+
+        .cell:not(.empty):hover .cell-inner {
+            background: #1e2d50;
+            border-color: #4a6fa5;
+            transform: scale(1.05);
+        }
+
+        .cell.selected .cell-inner {
+            background: #1a3a6e;
+            border-color: var(--yellow);
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.5), inset 0 0 8px rgba(255, 215, 0, 0.2);
+            animation: selected-pulse 0.6s ease-in-out infinite alternate;
+        }
+
+        @keyframes selected-pulse {
+            from {
+                box-shadow: 0 0 6px rgba(255, 215, 0, 0.4), inset 0 0 6px rgba(255, 215, 0, 0.15);
+            }
+
+            to {
+                box-shadow: 0 0 16px rgba(255, 215, 0, 0.8), inset 0 0 12px rgba(255, 215, 0, 0.3);
+            }
+        }
+
+        .cell.hint .cell-inner {
+            background: #0a2e0a;
+            border-color: #4CAF50;
+            box-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
+            animation: hint-pulse 0.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes hint-pulse {
+            from {
+                box-shadow: 0 0 6px rgba(76, 175, 80, 0.4);
+            }
+
+            to {
+                box-shadow: 0 0 16px rgba(76, 175, 80, 0.8);
+            }
+        }
+
+        .cell.matched .cell-inner {
+            animation: pop-out 0.4s ease forwards;
+        }
+
+        @keyframes pop-out {
+            0% {
+                transform: scale(1.2);
+                opacity: 1;
+            }
+
+            40% {
+                transform: scale(0.6) rotate(10deg);
+                opacity: 0.6;
+            }
+
+            100% {
+                transform: scale(0);
+                opacity: 0;
+            }
+        }
+
+        .cell.empty {
+            cursor: default;
+            pointer-events: none;
+        }
+
+        .cell.empty .cell-inner {
+            background: transparent;
+            border-color: transparent;
+            box-shadow: none;
+        }
+
+        .cell.empty .cell-inner::after {
+            display: none;
+        }
+
+        /* === SVG CANVAS for path === */
+        #path-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* === POKEMON SPRITES (pixel art via CSS) === */
+        /* We'll use emoji + pixel font combo for retro look */
+        .sprite {
+            font-size: 26px;
+            display: block;
+            image-rendering: pixelated;
+        }
+
+        /* === SCANLINES overlay === */
+        #board-container::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 0, 0, 0.03) 2px,
+                    rgba(0, 0, 0, 0.03) 4px);
+            pointer-events: none;
+            z-index: 4;
+        }
+
+        /* === MODAL === */
+        #overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #overlay.show {
+            display: flex;
+        }
+
+        #modal {
+            background: #0d0d1a;
+            border: 4px solid var(--yellow);
+            box-shadow: 6px 6px 0 var(--yellow-dark);
+            padding: 32px 40px;
+            text-align: center;
+            max-width: 340px;
+            animation: modal-in 0.3s ease;
+        }
+
+        @keyframes modal-in {
+            from {
+                transform: scale(0.7);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        #modal .modal-icon {
+            font-size: 48px;
+            display: block;
+            margin-bottom: 16px;
+        }
+
+        #modal h2 {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 16px;
+            color: var(--yellow);
+            text-shadow: 2px 2px 0 var(--red);
+            margin-bottom: 12px;
+        }
+
+        #modal p {
+            font-family: 'VT323', monospace;
+            font-size: 20px;
+            color: #ccc;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        /* pixel art Pikachu decoration */
+        .pika-deco {
+            font-size: 36px;
+            display: inline-block;
+            animation: pika-dance 0.5s steps(2) infinite;
+        }
+
+        @keyframes pika-dance {
+            0% {
+                transform: translateY(0) scaleX(1);
+            }
+
+            50% {
+                transform: translateY(-4px) scaleX(-1);
+            }
+
+            100% {
+                transform: translateY(0) scaleX(1);
+            }
+        }
+
+        /* EXP bar */
+        #exp-wrap {
+            width: 100%;
+            max-width: 600px;
+            margin: 8px 0 4px;
+            background: #0d0d1a;
+            border: 2px solid #333;
+            height: 8px;
+            position: relative;
+        }
+
+        #exp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--yellow), #FFA000);
+            transition: width 0.4s ease;
+            box-shadow: 0 0 6px rgba(255, 215, 0, 0.6);
+        }
+
+        /* floating particles on match */
+        .sparkle {
+            position: fixed;
+            pointer-events: none;
+            font-size: 14px;
+            animation: sparkle-fly 0.8s ease forwards;
+            z-index: 50;
+        }
+
+        @keyframes sparkle-fly {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(var(--dx), var(--dy)) scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* combo text */
+        .combo-text {
+            position: fixed;
+            pointer-events: none;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 18px;
+            color: var(--yellow);
+            text-shadow: 2px 2px 0 red;
+            animation: combo-rise 0.9s ease forwards;
+            z-index: 60;
+        }
+
+        @keyframes combo-rise {
+            0% {
+                transform: translate(-50%, 0) scale(0.5);
+                opacity: 1;
+            }
+
+            60% {
+                transform: translate(-50%, -50px) scale(1.1);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(-50%, -80px) scale(1);
+                opacity: 0;
+            }
+        }
+
+        /* responsive */
+        @media (max-width: 620px) {
+            .cell {
+                width: 38px;
+                height: 38px;
+            }
+
+            .cell-inner {
+                font-size: 20px;
+            }
+
+            #title-bar h1 {
+                font-size: 14px;
+            }
+
+            .hud-box {
+                font-size: 16px;
+                padding: 4px 8px;
+                min-width: 70px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app">
+        <div id="title-bar">
+            <h1>⚡ PIKACHU ⚡</h1>
+            <div class="subtitle">ONET CLASSIC — GEN I</div>
+        </div>
+
+        <div id="hud">
+            <div class="hud-box">
+                <span class="label">SCORE</span>
+                <span class="value" id="score">0</span>
+            </div>
+            <div class="hud-box">
+                <span class="label">PAIRS</span>
+                <span class="value" id="pairs-left">0</span>
+            </div>
+            <div class="hud-box">
+                <span class="label">TIME</span>
+                <span class="value" id="timer">0s</span>
+            </div>
+            <div class="hud-box">
+                <span class="label">COMBO</span>
+                <span class="value" id="combo-disp">x1</span>
+            </div>
+        </div>
+
+        <div id="exp-wrap">
+            <div id="exp-fill" style="width:0%"></div>
+        </div>
+
+        <div id="btn-row">
+            <button class="poke-btn btn-hint" onclick="doHint()">💡 HINT</button>
+            <button class="poke-btn btn-shuffle" onclick="doShuffle()">🔀 SHUFFLE</button>
+            <button class="poke-btn btn-new" onclick="newGame()">▶ NEW GAME</button>
+        </div>
+
+        <div id="msg-bar">▶ Click 2 matching Pokémon to connect!</div>
+
+        <div id="board-container">
+            <canvas id="path-canvas"></canvas>
+            <div id="board"></div>
+        </div>
+    </div>
+
+    <div id="overlay">
+        <div id="modal">
+            <span class="modal-icon" id="modal-icon">🏆</span>
+            <h2 id="modal-title">YOU WIN!</h2>
+            <p id="modal-msg">All Pokémon returned home!</p>
+            <div style="margin:12px 0"><span class="pika-deco">⚡</span> <span class="pika-deco"
+                    style="animation-delay:.2s">⚡</span> <span class="pika-deco" style="animation-delay:.4s">⚡</span>
+            </div>
+            <button class="poke-btn btn-new" onclick="newGame();closeModal()" style="font-size:11px;padding:12px 20px">▶
+                PLAY AGAIN</button>
+        </div>
+    </div>
+
+    <script>
+        // ===== CONFIG =====
+        const COLS = 10, ROWS = 8;
+        // Pokemon-style icons — classic Gen 1 feel
+        const ICONS = [
+            '⚡', '🔥', '💧', '🌿', '☁️', '⭐', '🌸', '🍄',
+            '💎', '🌊', '❄️', '🔮', '🌺', '🦋', '🌙', '🐾',
+            '🎯', '🌈', '💥', '🪨'
+        ];
+
+        let board = [], selected = null, score = 0, pairs = 0;
+        let timerVal = 0, timerInt = null, combo = 1, lastMatchTime = 0;
+        let hintCells = [], totalPairs = 0;
+
+        // ===== GAME INIT =====
+        function newGame() {
+            clearInterval(timerInt);
+            timerVal = 0; score = 0; combo = 1; selected = null; hintCells = [];
+            updateHUD();
+
+            const needed = Math.floor(COLS * ROWS / 2);
+            let pool = [];
+            for (let i = 0; i < needed; i++) {
+                const icon = ICONS[i % ICONS.length];
+                pool.push(icon, icon);
+            }
+            // pad to exact size
+            while (pool.length < COLS * ROWS) pool.push(pool[pool.length - 2], pool[pool.length - 1]);
+            pool = pool.slice(0, COLS * ROWS);
+            shuffle(pool);
+
+            board = [];
+            for (let r = 0; r < ROWS; r++) {
+                board.push([]);
+                for (let c = 0; c < COLS; c++) board[r].push(pool[r * COLS + c]);
+            }
+            pairs = COLS * ROWS / 2;
+            totalPairs = pairs;
+            render();
+            setMsg('▶ Click 2 matching Pokémon to connect!');
+            timerInt = setInterval(() => { timerVal++; document.getElementById('timer').textContent = timerVal + 's'; }, 1000);
+            closeModal();
+        }
+
+        function shuffle(a) {
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+        }
+
+        // ===== RENDER =====
+        function render() {
+            const bd = document.getElementById('board');
+            bd.style.gridTemplateColumns = `repeat(${COLS}, 1fr)`;
+            bd.innerHTML = '';
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell' + (board[r][c] === null ? ' empty' : '');
+                    cell.dataset.r = r; cell.dataset.c = c;
+                    const inner = document.createElement('div');
+                    inner.className = 'cell-inner';
+                    if (board[r][c] !== null) {
+                        inner.innerHTML = `<span class="sprite">${board[r][c]}</span>`;
+                    }
+                    cell.appendChild(inner);
+                    cell.addEventListener('click', () => onCellClick(r, c));
+                    bd.appendChild(cell);
+                }
+            }
+            fitCanvas();
+            updateHUD();
+        }
+
+        function fitCanvas() {
+            const bc = document.getElementById('board-container');
+            const cv = document.getElementById('path-canvas');
+            cv.width = bc.offsetWidth;
+            cv.height = bc.offsetHeight;
+        }
+
+        // ===== CELL CLICK =====
+        function onCellClick(r, c) {
+            if (board[r][c] === null) return;
+            clearHints();
+
+            if (selected === null) {
+                selected = { r, c };
+                cellEl(r, c).classList.add('selected');
+            } else {
+                if (selected.r === r && selected.c === c) {
+                    cellEl(r, c).classList.remove('selected');
+                    selected = null;
+                    return;
+                }
+                if (board[r][c] !== board[selected.r][selected.c]) {
+                    cellEl(selected.r, selected.c).classList.remove('selected');
+                    selected = { r, c };
+                    cellEl(r, c).classList.add('selected');
+                    combo = 1;
+                    setMsg('✗ Not a match! Try again...');
+                    updateHUD();
+                    return;
+                }
+
+                const path = findPath(selected.r, selected.c, r, c);
+                if (!path) {
+                    setMsg('✗ No path! Try another pair.');
+                    return;
+                }
+
+                const a = selected, b = { r, c };
+                selected = null;
+
+                // combo check
+                const now = Date.now();
+                if (now - lastMatchTime < 2000) combo = Math.min(combo + 1, 5);
+                else combo = 1;
+                lastMatchTime = now;
+
+                drawPath(path, () => {
+                    clearCanvas();
+                    spawnParticles(b.r, b.c);
+                    if (combo > 1) spawnCombo(b.r, b.c);
+                    matchCells(a, b);
+                });
+            }
+        }
+
+        function matchCells(a, b) {
+            const pts = 10 * combo;
+            score += pts;
+            pairs--;
+
+            cellEl(a.r, a.c).classList.remove('selected');
+            cellEl(b.r, b.c).classList.remove('selected');
+            cellEl(a.r, a.c).classList.add('matched');
+            cellEl(b.r, b.c).classList.add('matched');
+
+            board[a.r][a.c] = null;
+            board[b.r][b.c] = null;
+
+            setMsg(combo > 1 ? `⚡ COMBO x${combo}! +${pts} pts!` : `✔ Connected! +${pts} pts`);
+            updateHUD();
+
+            setTimeout(() => { render(); checkWin(); }, 420);
+        }
+
+        // ===== PATHFINDING (BFS, ≤3 segments) =====
+        function isEmpty(r, c) {
+            if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return true;
+            return board[r][c] === null;
+        }
+
+        function findPath(r1, c1, r2, c2) {
+            const DR = [-1, 1, 0, 0], DC = [0, 0, -1, 1];
+            const start = { r: r1, c: c1, dir: -1, turns: 0, path: [{ r: r1, c: c1 }] };
+            const visited = new Map();
+            const queue = [start];
+
+            while (queue.length) {
+                const cur = queue.shift();
+                for (let d = 0; d < 4; d++) {
+                    const nr = cur.r + DR[d], nc = cur.c + DC[d];
+                    const newTurns = (cur.dir === -1 || cur.dir === d) ? cur.turns : cur.turns + 1;
+                    if (newTurns > 2) continue;
+                    if (nr < -1 || nr > ROWS || nc < -1 || nc > COLS) continue;
+
+                    const atTarget = nr === r2 && nc === c2;
+                    const inBounds = nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS;
+                    if (!atTarget && (!inBounds || !isEmpty(nr, nc))) continue;
+
+                    const k = `${nr},${nc},${d},${newTurns}`;
+                    if (visited.has(k)) continue;
+                    visited.set(k, true);
+
+                    const newPath = [...cur.path, { r: nr, c: nc }];
+                    if (atTarget) return newPath;
+                    queue.push({ r: nr, c: nc, dir: d, turns: newTurns, path: newPath });
+                }
+            }
+            return null;
+        }
+
+        // ===== DRAW PATH =====
+        function cellCenter(r, c) {
+            const bd = document.getElementById('board');
+            const el = cellEl(Math.max(0, Math.min(ROWS - 1, r)), Math.max(0, Math.min(COLS - 1, c)));
+            if (!el) return null;
+            const bRect = bd.getBoundingClientRect();
+            const eRect = el.getBoundingClientRect();
+            return { x: eRect.left - bRect.left + eRect.width / 2, y: eRect.top - bRect.top + eRect.height / 2 };
+        }
+
+        function drawPath(path, onDone) {
+            const cv = document.getElementById('path-canvas');
+            // offset by border+padding of board-container
+            const bc = document.getElementById('board-container');
+            const bd = document.getElementById('board');
+            const offsetX = bd.getBoundingClientRect().left - bc.getBoundingClientRect().left;
+            const offsetY = bd.getBoundingClientRect().top - bc.getBoundingClientRect().top;
+
+            const ctx = cv.getContext('2d');
+            ctx.clearRect(0, 0, cv.width, cv.height);
+
+            const pts = path.map(p => {
+                const cc = cellCenter(p.r, p.c);
+                return cc ? { x: cc.x + offsetX, y: cc.y + offsetY } : null;
+            }).filter(Boolean);
+
+            // animated draw
+            let progress = 0;
+            const total = pts.length - 1;
+            const speed = 0.08;
+
+            function animLine() {
+                ctx.clearRect(0, 0, cv.width, cv.height);
+                ctx.strokeStyle = '#FFD700';
+                ctx.lineWidth = 3;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.shadowColor = '#FFD700';
+                ctx.shadowBlur = 8;
+                ctx.setLineDash([6, 3]);
+                ctx.lineDashOffset = -progress * 20;
+
+                ctx.beginPath();
+                ctx.moveTo(pts[0].x, pts[0].y);
+                const drawn = Math.min(progress * total, total);
+                for (let i = 1; i <= total; i++) {
+                    if (i <= drawn) {
+                        ctx.lineTo(pts[i].x, pts[i].y);
+                    } else {
+                        const frac = drawn - (i - 1);
+                        const px = pts[i - 1].x + (pts[i].x - pts[i - 1].x) * frac;
+                        const py = pts[i - 1].y + (pts[i].y - pts[i - 1].y) * frac;
+                        ctx.lineTo(px, py);
+                        break;
+                    }
+                }
+                ctx.stroke();
+
+                // glowing dot at head
+                const headIdx = Math.min(Math.floor(progress * total), total - 1);
+                const frac = (progress * total) - headIdx;
+                const hx = pts[headIdx].x + (pts[headIdx + 1]?.x - pts[headIdx].x || 0) * frac;
+                const hy = pts[headIdx].y + (pts[headIdx + 1]?.y - pts[headIdx].y || 0) * frac;
+                ctx.setLineDash([]);
+                ctx.beginPath();
+                ctx.arc(hx, hy, 5, 0, Math.PI * 2);
+                ctx.fillStyle = '#fff';
+                ctx.shadowBlur = 14;
+                ctx.fill();
+
+                progress += speed;
+                if (progress < 1.05) requestAnimationFrame(animLine);
+                else { setTimeout(() => { ctx.clearRect(0, 0, cv.width, cv.height); onDone && onDone(); }, 120); }
+            }
+            animLine();
+        }
+
+        function clearCanvas() {
+            const cv = document.getElementById('path-canvas');
+            cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
+        }
+
+        // ===== PARTICLES =====
+        function spawnParticles(r, c) {
+            const el = cellEl(r, c);
+            if (!el) return;
+            const rect = el.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const emojis = ['⚡', '✨', '💛', '⭐', '🌟'];
+            for (let i = 0; i < 6; i++) {
+                const sp = document.createElement('div');
+                sp.className = 'sparkle';
+                sp.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                const angle = (i / 6) * Math.PI * 2;
+                const dist = 50 + Math.random() * 40;
+                sp.style.left = cx + 'px';
+                sp.style.top = cy + 'px';
+                sp.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+                sp.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+                document.body.appendChild(sp);
+                setTimeout(() => sp.remove(), 900);
+            }
+        }
+
+        function spawnCombo(r, c) {
+            const el = cellEl(r, c);
+            if (!el) return;
+            const rect = el.getBoundingClientRect();
+            const div = document.createElement('div');
+            div.className = 'combo-text';
+            div.textContent = `COMBO x${combo}!`;
+            div.style.left = (rect.left + rect.width / 2) + 'px';
+            div.style.top = rect.top + 'px';
+            document.body.appendChild(div);
+            setTimeout(() => div.remove(), 950);
+        }
+
+        // ===== HINT =====
+        function doHint() {
+            clearHints();
+            const cells = [];
+            for (let r = 0; r < ROWS; r++)
+                for (let c = 0; c < COLS; c++)
+                    if (board[r][c] !== null) cells.push({ r, c });
+
+            for (let i = 0; i < cells.length; i++) {
+                for (let j = i + 1; j < cells.length; j++) {
+                    const a = cells[i], b = cells[j];
+                    if (board[a.r][a.c] === board[b.r][b.c] && findPath(a.r, a.c, b.r, b.c)) {
+                        hintCells = [a, b];
+                        cellEl(a.r, a.c).classList.add('hint');
+                        cellEl(b.r, b.c).classList.add('hint');
+                        score = Math.max(0, score - 5);
+                        setMsg('💡 Hint used (-5 pts)');
+                        updateHUD();
+                        return;
+                    }
+                }
+            }
+            setMsg('⚠ No moves! Auto-shuffling...');
+            setTimeout(doShuffle, 400);
+        }
+
+        function clearHints() {
+            hintCells.forEach(h => { const el = cellEl(h.r, h.c); if (el) el.classList.remove('hint'); });
+            hintCells = [];
+        }
+
+        // ===== SHUFFLE =====
+        function doShuffle() {
+            clearHints();
+            if (selected) { cellEl(selected.r, selected.c)?.classList.remove('selected'); selected = null; }
+            const vals = [], pos = [];
+            for (let r = 0; r < ROWS; r++)
+                for (let c = 0; c < COLS; c++)
+                    if (board[r][c] !== null) { vals.push(board[r][c]); pos.push({ r, c }); }
+            shuffle(vals);
+            pos.forEach((p, i) => board[p.r][p.c] = vals[i]);
+            render();
+            setMsg('🔀 Board shuffled!');
+        }
+
+        // ===== WIN CHECK =====
+        function checkWin() {
+            if (pairs === 0) {
+                clearInterval(timerInt);
+                document.getElementById('modal-icon').textContent = '🏆';
+                document.getElementById('modal-title').textContent = 'YOU WIN!';
+                document.getElementById('modal-msg').textContent = `Score: ${score} pts\nTime: ${timerVal}s\nAll Pokémon are free!`;
+                document.getElementById('overlay').classList.add('show');
+                return;
+            }
+            // check moves
+            const cells = [];
+            for (let r = 0; r < ROWS; r++)
+                for (let c = 0; c < COLS; c++)
+                    if (board[r][c] !== null) cells.push({ r, c });
+            let found = false;
+            outer: for (let i = 0; i < cells.length && !found; i++)
+                for (let j = i + 1; j < cells.length && !found; j++) {
+                    const a = cells[i], b = cells[j];
+                    if (board[a.r][a.c] === board[b.r][b.c] && findPath(a.r, a.c, b.r, b.c)) found = true;
+                }
+            if (!found) { setMsg('⚠ No moves left! Shuffling...'); setTimeout(doShuffle, 500); }
+        }
+
+        // ===== HELPERS =====
+        function cellEl(r, c) { return document.querySelector(`[data-r="${r}"][data-c="${c}"]`); }
+        function setMsg(t) {
+            const el = document.getElementById('msg-bar');
+            el.textContent = t;
+            el.style.animation = 'none';
+            el.offsetHeight; // reflow
+            el.style.animation = 'msg-blink 0.3s ease';
+        }
+        function updateHUD() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('pairs-left').textContent = pairs;
+            document.getElementById('timer').textContent = timerVal + 's';
+            document.getElementById('combo-disp').textContent = 'x' + combo;
+            const pct = totalPairs > 0 ? ((totalPairs - pairs) / totalPairs * 100) : 0;
+            document.getElementById('exp-fill').style.width = pct + '%';
+        }
+        function closeModal() { document.getElementById('overlay').classList.remove('show'); }
+
+        document.getElementById('overlay').addEventListener('click', e => {
+            if (e.target === document.getElementById('overlay')) closeModal();
+        });
+
+        window.addEventListener('resize', fitCanvas);
+        newGame();
+    </script>
+</body>
+
+</html>
