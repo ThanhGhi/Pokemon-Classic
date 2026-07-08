@@ -1,5 +1,5 @@
 import React, { forwardRef, useImperativeHandle, useRef, useEffect } from 'react';
-import { Point } from '../utils/gameLogic';
+import { Point, COLS, ROWS } from '../utils/gameLogic';
 
 export const PathCanvas = forwardRef<{ drawPath: (path: Point[], boardEl: HTMLElement, onDone: () => void) => void }>((props, ref) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -36,11 +36,11 @@ export const PathCanvas = forwardRef<{ drawPath: (path: Point[], boardEl: HTMLEl
       const offsetY = boardEl.getBoundingClientRect().top - bc.getBoundingClientRect().top;
 
       const childElements = boardEl.children;
-      const cols = 10;
+      const cols = COLS;
       
       const getCellCenter = (r: number, c: number) => {
-        let maxR = Math.max(0, Math.min(8 - 1, r));
-        let maxC = Math.max(0, Math.min(10 - 1, c));
+        let maxR = Math.max(0, Math.min(ROWS - 1, r));
+        let maxC = Math.max(0, Math.min(COLS - 1, c));
         const index = maxR * cols + maxC;
         const el = childElements[index] as HTMLElement;
         if (!el) return null;
@@ -55,9 +55,9 @@ export const PathCanvas = forwardRef<{ drawPath: (path: Point[], boardEl: HTMLEl
         const cellW = eRect.width + 3;
 
         if (r < 0) cy -= cellH * Math.abs(r);
-        if (r >= 8) cy += cellH * (r - 7);
+        if (r >= ROWS) cy += cellH * (r - (ROWS - 1));
         if (c < 0) cx -= cellW * Math.abs(c);
-        if (c >= 10) cx += cellW * (c - 9);
+        if (c >= COLS) cx += cellW * (c - (COLS - 1));
         
         return { x: cx, y: cy };
       };

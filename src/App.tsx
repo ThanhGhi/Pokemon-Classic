@@ -1,8 +1,13 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { ethers } from 'ethers';
+import { Attribution } from 'ox/erc8021';
+import { CONTRACT_ABI, CONTRACT_ADDRESS, BASE_CHAIN_HEX, BASE_RPC } from './contract';
 import { HUD } from './components/HUD';
 import { Board } from './components/Board';
 import { Point, generateBoard, COLS, ROWS, findPath, shuffle } from './utils/gameLogic';
 import './index.css';
+
+const DATA_SUFFIX = Attribution.toDataSuffix({ codes: ['bc_7p2vix5e'] });
 
 function spawnParticles(el: HTMLElement) {
   if (!el) return;
@@ -46,14 +51,116 @@ export default function App() {
   const [combo, setCombo] = useState(1);
   const [hintCells, setHintCells] = useState<Point[]>([]);
   const [matchedCells, setMatchedCells] = useState<Point[]>([]);
-  const [msg, setMsg] = useState('▶ Click 2 matching Raiku to connect!');
+  const [msg, setMsg] = useState('▶ Click 2 matching Pikachu to connect!');
   const [isGameOver, setIsGameOver] = useState(false);
   const [isPathAnimating, setIsPathAnimating] = useState(false);
+
+  // Web3 State
+  const [walletAddress, setWalletAddress] = useState<string | null>(null);
+  const [signer, setSigner] = useState<ethers.JsonRpcSigner | null>(null);
+  const [feeContract, setFeeContract] = useState<ethers.Contract | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [txStatus, setTxStatus] = useState<string | null>(null);
 
   const totalPairsRef = useRef(0);
   const lastMatchTimeRef = useRef(0);
   const timerIntRef = useRef<number | null>(null);
   const boardCompRef = useRef<{ animatePath: (path: Point[], onDone: () => void) => void }>(null);
+
+  const connectWallet = async () => {
+    // @ts-ignore
+    if (!window.ethereum) {
+      setTxStatus('MetaMask is required to play this game.');
+      return;
+    }
+    try {
+      // @ts-ignore
+      const wProvider = new ethers.BrowserProvider(window.ethereum);
+      await wProvider.send('eth_requestAccounts', []);
+
+      try {
+        // @ts-ignore
+        await window.ethereum.request({
+          method: 'wallet_switchEthereumChain',
+          params: [{ chainId: BASE_CHAIN_HEX }],
+        });
+      } catch (err: any) {
+        if (err.code === 4902) {
+          // @ts-ignore
+          await window.ethereum.request({
+            method: 'wallet_addEthereumChain',
+            params: [
+              {
+                chainId: BASE_CHAIN_HEX,
+                chainName: 'Base',
+                nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
+                rpcUrls: [BASE_RPC],
+                blockExplorerUrls: ['https://basescan.org'],
+              },
+            ],
+          });
+        } else {
+          throw err;
+        }
+      }
+
+      const wSigner = await wProvider.getSigner();
+      const addr = await wSigner.getAddress();
+
+      setSigner(wSigner);
+      setWalletAddress(addr);
+      setTxStatus('Wallet connected!');
+
+      if (CONTRACT_ADDRESS && CONTRACT_ADDRESS !== '0x0000000000000000000000000000000000000000') {
+        const contract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, wSigner);
+        setFeeContract(contract);
+      }
+    } catch (err) {
+      console.error(err);
+      setTxStatus('Failed to connect wallet. Please try again.');
+    }
+  };
+
+  const handleStartGame = async () => {
+    if (isPlaying) return;
+    
+    if (feeContract && signer) {
+      try {
+        setTxStatus('Waiting for Game Start Fee payment...');
+        const fee = await feeContract.gameStartFee();
+        const txReq = await feeContract.payGameStart.populateTransaction({ value: fee });
+        txReq.data = txReq.data + DATA_SUFFIX.slice(2);
+        const tx = await signer.sendTransaction(txReq);
+        await tx.wait();
+        setTxStatus('Game Start Fee paid successfully! Starting game...');
+      } catch (e) {
+        console.error(e);
+        setTxStatus('Game Start Fee failed or rejected!');
+        return; // Do not start if fee fails
+      }
+    }
+
+    setIsPlaying(true);
+    startNewGame();
+  };
+
+  const handleGameOverHook = async () => {
+    setIsPlaying(false);
+    if (feeContract && signer) {
+      try {
+        setTxStatus('Waiting for Game End Fee payment...');
+        const fee = await feeContract.gameEndFee();
+        const txReq = await feeContract.payGameEnd.populateTransaction({ value: fee });
+        txReq.data = txReq.data + DATA_SUFFIX.slice(2);
+        const tx = await signer.sendTransaction(txReq);
+        await tx.wait();
+        setTxStatus('Game End Fee paid successfully!');
+      } catch (e) {
+        console.error(e);
+        setTxStatus('Game End Fee failed or rejected!');
+      }
+    }
+  };
 
   const startNewGame = useCallback(() => {
     if (timerIntRef.current) clearInterval(timerIntRef.current);
@@ -72,19 +179,12 @@ export default function App() {
     setMatchedCells([]);
     setIsGameOver(false);
     setIsPathAnimating(false);
-    setMsg('▶ Click 2 matching Raiku to connect!');
+    setMsg('▶ Click 2 matching Pikachu to connect!');
     
     timerIntRef.current = window.setInterval(() => {
       setTimerVal(v => v + 1);
     }, 1000);
   }, []);
-
-  useEffect(() => {
-    startNewGame();
-    return () => {
-      if (timerIntRef.current) clearInterval(timerIntRef.current);
-    };
-  }, [startNewGame]);
 
   const doHint = () => {
     if (isGameOver || isPathAnimating) return;
@@ -146,6 +246,7 @@ export default function App() {
     if (currentPairs === 0) {
       if (timerIntRef.current) clearInterval(timerIntRef.current);
       setIsGameOver(true);
+      handleGameOverHook();
       return;
     }
     const cells: Point[] = [];
@@ -182,7 +283,7 @@ export default function App() {
   };
 
   const handleCellClick = (r: number, c: number) => {
-    if (isPathAnimating || isGameOver || board[r][c] === null) return;
+    if (isPathAnimating || isGameOver || board[r][c] === null || !isPlaying) return;
     setHintCells([]);
 
     if (selected === null) {
@@ -254,31 +355,52 @@ export default function App() {
   return (
     <>
       <div className="title-bar">
-        <h1>⚡ RAIKU ⚡</h1>
+        <h1>⚡ PIKACHU CONNECT ⚡</h1>
       </div>
 
-      <HUD score={score} pairs={pairsLeft} timer={timerVal} combo={combo} />
-
-      <div className="exp-wrap">
-        <div className="exp-fill" style={{ width: `${expPct}%` }}></div>
+      <div className="wallet-info">
+        {!walletAddress ? (
+          <button onClick={connectWallet} className="connect-btn">Connect Wallet</button>
+        ) : (
+          <>
+            <div style={{ color: '#fff', fontSize: '10px', marginBottom: '5px' }}>
+              {walletAddress.slice(0, 6)}...{walletAddress.slice(-4)}
+            </div>
+            {!isPlaying && (
+              <button onClick={handleStartGame} className="connect-btn" style={{ background: '#CC0000' }}>
+                {feeContract ? 'Pay Start Fee & Play' : 'Play Game'}
+              </button>
+            )}
+          </>
+        )}
+        {txStatus && <div style={{ color: 'orange', fontSize: '10px', marginTop: '5px' }}>{txStatus}</div>}
       </div>
 
-      <div className="btn-row">
-        <button className="poke-btn btn-hint" onClick={doHint}>💡 HINT</button>
-        <button className="poke-btn btn-shuffle" onClick={doShuffle}>🔀 SHUFFLE</button>
-        <button className="poke-btn btn-new" onClick={startNewGame}>▶ NEW GAME</button>
-      </div>
+      {isPlaying && (
+        <>
+          <HUD score={score} pairs={pairsLeft} timer={timerVal} combo={combo} />
 
-      <div className="msg-bar" key={msg}>{msg}</div>
+          <div className="exp-wrap">
+            <div className="exp-fill" style={{ width: `${expPct}%` }}></div>
+          </div>
 
-      <Board 
-        ref={boardCompRef}
-        board={board} 
-        selected={selected} 
-        hintCells={hintCells} 
-        matchedCells={matchedCells}
-        onCellClick={handleCellClick} 
-      />
+          <div className="btn-row">
+            <button className="poke-btn btn-hint" onClick={doHint}>💡 HINT</button>
+            <button className="poke-btn btn-shuffle" onClick={doShuffle}>🔀 SHUFFLE</button>
+          </div>
+
+          <div className="msg-bar" key={msg}>{msg}</div>
+
+          <Board 
+            ref={boardCompRef}
+            board={board} 
+            selected={selected} 
+            hintCells={hintCells} 
+            matchedCells={matchedCells}
+            onCellClick={handleCellClick} 
+          />
+        </>
+      )}
 
       {isGameOver && (
         <div className="overlay" onClick={(e) => {
@@ -287,14 +409,14 @@ export default function App() {
           <div className="modal">
             <span className="modal-icon">🏆</span>
             <h2>YOU WIN!</h2>
-            <p>{`Score: ${score} pts\nTime: ${timerVal}s\nAll Raiku are free!`}</p>
+            <p>{`Score: ${score} pts\nTime: ${timerVal}s\nAll Pikachu are free!`}</p>
             <div style={{ margin: '12px 0' }}>
                <span className="pika-deco">⚡</span>{' '}
                <span className="pika-deco" style={{ animationDelay: '.2s' }}>⚡</span>{' '}
                <span className="pika-deco" style={{ animationDelay: '.4s' }}>⚡</span>
             </div>
-            <button className="poke-btn btn-new" onClick={() => { startNewGame(); setIsGameOver(false); }} style={{ fontSize: '11px', padding: '12px 20px' }}>
-              ▶ PLAY AGAIN
+            <button className="poke-btn btn-new" onClick={() => { setIsGameOver(false); setTxStatus(null); }} style={{ fontSize: '11px', padding: '12px 20px' }}>
+              ▶ CLOSE
             </button>
           </div>
         </div>

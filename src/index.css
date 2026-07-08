@@ -237,7 +237,13 @@ body::before {
   position: relative;
   overflow: hidden;
   transition: background 0.1s, border-color 0.1s;
-  font-size: 28px;
+}
+
+.cell-inner img {
+  width: 90%;
+  height: 90%;
+  object-fit: contain;
+  pointer-events: none;
 }
 
 /* pixel shine on top */
@@ -456,13 +462,36 @@ body::before {
   100% { transform: translate(-50%, -80px) scale(1); opacity: 0; }
 }
 
+/* Wallet Info styles */
+.wallet-info {
+  margin-top: 10px;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.connect-btn {
+  background-color: var(--blue);
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 #0d47a1;
+  margin-bottom: 5px;
+}
+
+.connect-btn:active {
+  box-shadow: 0 0 0 #0d47a1;
+  transform: translate(3px, 3px);
+}
+
 /* responsive */
 @media (max-width: 620px) {
-  .cell { width: 38px; height: 38px; }
-  .cell-inner { font-size: 20px; }
+  .cell { width: 44px; height: 44px; }
   .title-bar h1 { font-size: 14px; }
   .hud-box { font-size: 16px; padding: 4px 8px; min-width: 70px; }
   /* Match the padded width for small screens */
-  .board { padding: 41px; } /* cell (38) + gap (3) */
+  .board { padding: 47px; } /* cell (44) + gap (3) */
 }
 

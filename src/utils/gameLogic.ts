@@ -1,10 +1,6 @@
-export const COLS = 10;
-export const ROWS = 8;
-export const ICONS = [
-    '/raiku1.png', '/raiku2.png', '/raiku3.png', '/raiku4.png',
-    '/raiku5.png', '/raiku6.png', '/raiku7.png', '/raiku8.png',
-    '/raiku9.png', '/raiku10.png', '/raiku11.png'
-];
+export const COLS = 6;
+export const ROWS = 10;
+export const ICONS = Array.from({ length: 30 }, (_, i) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${i + 1}.png`);
 
 export type Point = { r: number, c: number };
 
