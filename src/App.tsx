@@ -7,7 +7,7 @@ import { Board } from './components/Board';
 import { Point, generateBoard, COLS, ROWS, findPath, shuffle } from './utils/gameLogic';
 import './index.css';
 
-const DATA_SUFFIX = Attribution.toDataSuffix({ codes: ['bc_7p2vix5e'] });
+const DATA_SUFFIX = Attribution.toDataSuffix({ codes: ['bc_c0cv2blg'] });
 
 function spawnParticles(el: HTMLElement) {
   if (!el) return;
